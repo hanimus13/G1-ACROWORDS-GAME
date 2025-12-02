@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Word Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #003057 0%, #005596 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #D4AF37 0%, #FFD700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #003057;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .category-btn {
+            padding: 12px 30px;
+            font-size: 1.1em;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            border: 2px solid #D4AF37;
+            background: white;
+            color: #003057;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .mode-btn:hover {
+            background: #FFF8DC;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #D4AF37 0%, #FFD700 100%);
+            color: white;
+            border-color: #D4AF37;
+        }
+
+        .game-board {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .guess-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .letter-box {
+            width: 60px;
+            height: 60px;
+            border: 2px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .letter-box.correct {
+            background: #6aaa64;
+            color: white;
+            border-color: #6aaa64;
+        }
+
+        .letter-box.present {
+            background: #D4AF37;
+            color: white;
+            border-color: #D4AF37;
+        }
+
+        .letter-box.absent {
+            background: #787c7e;
+            color: white;
+            border-color: #787c7e;
+        }
+
+        .letter-box.filled {
+            border-color: #888;
+            animation: pop 0.1s;
+        }
+
+        @keyframes pop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .keyboard-row {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .key {
+            padding: 15px;
+            min-width: 40px;
+            border: none;
+            border-radius: 6px;
+            background: #d3d6da;
+            color: #000;
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .key:hover {
+            background: #bbb;
+        }
+
+        .key.wide {
+            min-width: 65px;
+            font-size: 0.75em;
+        }
+
+        .key.correct {
+            background: #6aaa64;
+            color: white;
+        }
+
+        .key.present {
+            background: #D4AF37;
+            color: white;
+        }
+
+        .key.absent {
+            background: #787c7e;
+            color: white;
+        }
+
+        .message {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: #6aaa64;
+            color: white;
+        }
+
+        .message.error {
+            background: #f44336;
+            color: white;
+        }
+
+        .message.info {
+            background: #2196F3;
+            color: white;
+        }
+
+        .definition-box {
+            display: none;
+            background: #FFF8DC;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #D4AF37;
+        }
+
+        .definition-box.show {
+            display: block;
+        }
+
+        .definition-word {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #D4AF37;
+            margin-bottom: 10px;
+        }
+
+        .definition-text {
+            color: #003057;
+            line-height: 1.6;
+            font-size: 1.05em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding: 20px;
+            background: #FFF8DC;
+            border-radius: 10px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #D4AF37;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #003057;
+            margin-top: 5px;
+        }
+
+        .hint-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #FFF8DC;
+            border-radius: 10px;
+        }
+
+        .hint-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #D4AF37 0%, #FFD700 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .hint-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, #C4A137 0%, #EEC700 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+        }
+
+        .hint-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .hint-counter {
+            font-weight: bold;
+            color: #003057;
+            font-size: 1em;
+        }
+
+        .hint-counter .remaining {
+            color: #D4AF37;
+            font-size: 1.2em;
+        }
+
+        .new-game-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #D4AF37 0%, #FFD700 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .new-game-btn:hover {
+            background: linear-gradient(135deg, #C4A137 0%, #EEC700 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Fireworks Animation */
+        .fireworks-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+
+        .fireworks-container.show {
+            display: block;
+        }
+
+        .firework {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            animation: firework-animation 1s ease-out forwards;
+        }
+
+        @keyframes firework-animation {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-200px) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .victory-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            z-index: 10000;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            animation: modalPop 0.5s ease-out;
+        }
+
+        .victory-modal.show {
+            display: block;
+        }
+
+        @keyframes modalPop {
+            0% {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .victory-title {
+            font-size: 3em;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #D4AF37 0%, #FFD700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .victory-word {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #D4AF37;
+            margin: 20px 0;
+        }
+
+        .victory-definition {
+            font-size: 1.1em;
+            color: #003057;
+            line-height: 1.6;
+            margin: 20px 0;
+        }
+
+        .close-victory-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #D4AF37 0%, #FFD700 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .close-victory-btn:hover {
+            background: linear-gradient(135deg, #C4A137 0%, #EEC700 100%);
+            transform: translateY(-2px);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 9998;
+        }
+
+        .modal-overlay.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="fireworks-container" id="fireworksContainer"></div>
+    <div class="modal-overlay" id="modalOverlay"></div>
+    <div class="victory-modal" id="victoryModal">
+        <div class="victory-title">🎉 Congratulations! 🎉</div>
+        <div class="victory-word" id="victoryWord"></div>
+        <div class="victory-definition" id="victoryDefinition"></div>
+        <button class="close-victory-btn" onclick="closeVictoryModal()">Continue</button>
+    </div>
+    <div class="container">
+        <h1>💰 Banking Word Game</h1>
+        <p class="subtitle">Learn financial terms & acronyms! 🟢 Green = correct position | 🟡 Yellow = wrong position | ⚫ Gray = not in word</p>
+
+        <div class="mode-selector">
+            <button class="mode-btn category-btn active" data-category="words">Words</button>
+            <button class="mode-btn category-btn" data-category="acronyms">Acronyms</button>
+        </div>
+
+        <div class="mode-selector" id="lengthSelector">
+            <button class="mode-btn length-btn" data-length="4">4 Letters</button>
+            <button class="mode-btn length-btn active" data-length="5">5 Letters</button>
+            <button class="mode-btn length-btn" data-length="6">6 Letters</button>
+        </div>
+
+        <div class="message" id="message"></div>
+        <div class="definition-box" id="definitionBox">
+            <div class="definition-word" id="definitionWord"></div>
+            <div class="definition-text" id="definitionText"></div>
+        </div>
+
+        <div class="game-board" id="gameBoard"></div>
+
+        <div class="hint-section">
+            <button class="hint-btn" id="hintBtn" onclick="useHint()">💡 Get Hint</button>
+            <div class="hint-counter">
+                Hints: <span class="remaining" id="hintsRemaining">3</span> / 3
+            </div>
+        </div>
+
+        <div class="keyboard" id="keyboard"></div>
+
+        <button class="new-game-btn" onclick="startNewGame()">New Game</button>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="gamesPlayed">0</div>
+                <div class="stat-label">Played</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="gamesWon">0</div>
+                <div class="stat-label">Won</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="winRate">0%</div>
+                <div class="stat-label">Win Rate</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Banking and financial terms from credit union and bank websites
+        const ACRONYMS = {
+            3: {
+                'APR': 'Annual Percentage Rate - The annual cost of borrowing including interest and fees',
+                'APY': 'Annual Percentage Yield - The effective annual rate of return accounting for compound interest',
+                'ACH': 'Automated Clearing House - Network for electronic money transfers between banks',
+                'ATM': 'Automated Teller Machine - Electronic banking outlet for cash withdrawals and deposits',
+                'PIN': 'Personal Identification Number - Secret code to access your account',
+                'EFT': 'Electronic Funds Transfer - Digital movement of money between accounts',
+                'NSF': 'Non-Sufficient Funds - When account lacks money to cover a transaction',
+                'IRA': 'Individual Retirement Account - Tax-advantaged savings account for retirement',
+                'HSA': 'Health Savings Account - Tax-free account for medical expenses',
+                'AML': 'Anti-Money Laundering - Programs to prevent illegal financial activities',
+                'KYC': 'Know Your Customer - Identity verification process for new members',
+                'LTV': 'Loan-to-Value Ratio - Loan amount as percentage of property value',
+                'DTI': 'Debt-to-Income Ratio - Monthly debt payments compared to income',
+                'APT': 'Asset Protection Trust - Legal arrangement to protect assets',
+                'CRA': 'Community Reinvestment Act - Law encouraging loans to underserved communities',
+                'FHA': 'Federal Housing Administration - Government agency providing mortgage insurance',
+                'ARM': 'Adjustable Rate Mortgage - Loan with interest rate that can change',
+                'PMI': 'Private Mortgage Insurance - Insurance required when down payment is less than 20%',
+                'CIF': 'Customer Information File - Database containing member account information',
+                'AFS': 'Available For Sale - Investment securities classification',
+                'HTM': 'Held To Maturity - Securities intended to be kept until maturity',
+                'OCC': 'Office of the Comptroller of Currency - Federal bank regulator',
+                'OIS': 'Overnight Index Swap - Interest rate derivative contract',
+                'PCA': 'Prompt Corrective Action - Framework to ensure adequate capital levels',
+                'BSA': 'Bank Secrecy Act - Law requiring financial transaction reporting',
+                'CDI': 'Credit Disability Insurance - Pays loan if you become disabled',
+                'MLA': 'Military Lending Act - Caps interest rates for active duty servicemembers',
+                'EMV': 'Europay Mastercard Visa - Chip card payment standard',
+                'ROI': 'Return On Investment - Measure of profitability',
+                'ROE': 'Return On Equity - Net income divided by shareholder equity',
+                'ROA': 'Return On Assets - Net income divided by total assets',
+                'ETF': 'Exchange Traded Fund - Investment fund traded on stock exchanges',
+                'IPO': 'Initial Public Offering - First sale of stock by a company',
+                'SEC': 'Securities and Exchange Commission - Federal securities regulator',
+                'DDA': 'Demand Deposit Account - Checking account with no time restrictions',
+                'TIN': 'Taxpayer Identification Number - Number used for tax purposes',
+                'SSN': 'Social Security Number - Unique identifier for US citizens',
+                'EIN': 'Employer Identification Number - Tax ID for businesses',
+                'CLO': 'Collateralized Loan Obligation - Debt security backed by loans',
+                'CMO': 'Collateralized Mortgage Obligation - Mortgage-backed security',
+                'CPI': 'Consumer Price Index - Measure of inflation',
+                'GDP': 'Gross Domestic Product - Total value of goods and services',
+                'P2P': 'Peer to Peer - Direct transactions between individuals',
+                'MSA': 'Medical Savings Account - Tax-advantaged health savings',
+                'HUD': 'Housing and Urban Development - Federal housing agency',
+                'LLC': 'Limited Liability Company - Business structure type',
+                'LLP': 'Limited Liability Partnership - Professional partnership structure',
+                'WON': 'Korean Won - Currency of North and South Korea',
+                'YEN': 'Japanese Yen - Currency of Japan'
+            },
+            4: {
+                'FDIC': 'Federal Deposit Insurance Corporation - Insures bank deposits up to $250,000',
+                'FICO': 'Fair Isaac Corporation - Company that creates credit scoring models (300-850)',
+                'NCUA': 'National Credit Union Administration - Federal agency insuring credit unions',
+                'TILA': 'Truth in Lending Act - Federal law requiring disclosure of loan terms',
+                'CFPB': 'Consumer Financial Protection Bureau - Agency protecting consumers in financial sector',
+                'HELOC': 'Home Equity Line of Credit - Revolving credit line secured by your home',
+                'OFAC': 'Office of Foreign Assets Control - Enforces economic sanctions and trade restrictions',
+                'ECOA': 'Equal Credit Opportunity Act - Prohibits credit discrimination',
+                'HMDA': 'Home Mortgage Disclosure Act - Requires reporting of mortgage lending data',
+                'LIBOR': 'London Interbank Offered Rate - Former benchmark interest rate (replaced by SOFR)',
+                'SOFR': 'Secured Overnight Financing Rate - Benchmark interest rate replacing LIBOR',
+                'FHLB': 'Federal Home Loan Bank - System providing liquidity to financial institutions',
+                'RESPA': 'Real Estate Settlement Procedures Act - Protects homebuyers from abusive practices',
+                'NMLS': 'Nationwide Multistate Licensing System - Registry for mortgage professionals',
+                'GLBA': 'Gramm-Leach-Bliley Act - Law requiring financial privacy protection',
+                'FCRA': 'Fair Credit Reporting Act - Regulates collection and use of credit information',
+                'FDCPA': 'Fair Debt Collection Practices Act - Protects consumers from abusive debt collection',
+                'HOEPA': 'Home Ownership and Equity Protection Act - Protects against predatory lending',
+                'REIT': 'Real Estate Investment Trust - Company that owns income-producing real estate',
+                'ESOP': 'Employee Stock Ownership Plan - Retirement plan investing in company stock',
+                'GAAP': 'Generally Accepted Accounting Principles - Standard accounting framework',
+                'FDPA': 'Fair Debt Collection Practices Act - Protects from abusive debt collection',
+                'ERISA': 'Employee Retirement Income Security Act - Regulates pension plans',
+                'COBRA': 'Consolidated Omnibus Budget Reconciliation Act - Continued health coverage',
+                'SIMPLE': 'Savings Incentive Match Plan for Employees - Retirement plan for small business',
+                'ROTH': 'Roth IRA - After-tax retirement account with tax-free withdrawals',
+                'FAFSA': 'Free Application for Federal Student Aid - College financial aid form',
+                'PLUS': 'Parent Loan for Undergraduate Students - Federal student loan program',
+                'PITI': 'Principal Interest Taxes Insurance - Components of mortgage payment',
+                'DSCR': 'Debt Service Coverage Ratio - Income available to pay debt'
+            },
+            5: {
+                'CLTV': 'Combined Loan-to-Value - Ratio of all loans on property to its value',
+                'UTMA': 'Uniform Transfers to Minors Act - Allows gifts to minors without trust',
+                'UGMA': 'Uniform Gifts to Minors Act - Custodial account for transferring assets to minors',
+                'CAMEL': 'Capital Assets Management Earnings Liquidity - Bank rating system',
+                'SCRA': 'Servicemembers Civil Relief Act - Financial protections for military members',
+                'TRID': 'TILA-RESPA Integrated Disclosure - Combined mortgage disclosure forms',
+                'IBAN': 'International Bank Account Number - Standard numbering for bank accounts globally',
+                'SWIFT': 'Society Worldwide Interbank Financial Telecom - International payment network',
+                'UBPR': 'Uniform Bank Performance Report - Analytical tool for bank performance',
+                'CAMELS': 'Capital Assets Management Earnings Liquidity Sensitivity - Enhanced bank rating',
+                'UDAAP': 'Unfair Deceptive Abusive Acts Practices - Consumer protection standard',
+                'COPPA': 'Children Online Privacy Protection Act - Protects children online privacy',
+                'FINRA': 'Financial Industry Regulatory Authority - Securities industry self-regulator',
+                'NACHA': 'National Automated Clearing House Association - ACH network operator',
+                'GNMA': 'Government National Mortgage Association - Federal mortgage guarantor'
+            }
+        };
+
+        const WORDS = {
+            4: {
+                'LOAN': 'Money borrowed from a lender that must be paid back with interest over time',
+                'DEBT': 'Money owed to a lender or creditor that must be repaid',
+                'RATE': 'The percentage charged on borrowed money (APR) or earned on savings (APY)',
+                'LIEN': 'A legal claim on property used as security for a loan',
+                'FICO': 'Credit score ranging from 300-850 used by lenders to assess creditworthiness',
+                'CASH': 'Physical currency in the form of coins and bills',
+                'FUND': 'Money set aside for a specific purpose or investment',
+                'SAVE': 'To set aside money for future use rather than spending it',
+                'FEES': 'Charges for banking services like overdrafts, ATM use, or account maintenance',
+                'MINT': 'A government facility where coins are manufactured',
+                'CARD': 'A plastic payment method like a debit or credit card',
+                'BANK': 'A financial institution that accepts deposits and makes loans',
+                'BILL': 'A statement of money owed for goods or services',
+                'COIN': 'A flat, typically round piece of metal used as currency',
+                'BOND': 'A debt security issued by corporations or governments',
+                'TERM': 'The length of time for a loan or investment agreement',
+                'FIAT': 'Currency that has value because the government declares it legal tender',
+                'RISK': 'The possibility of losing money or not achieving expected returns',
+                'SAFE': 'A secure place to store valuables, or low-risk investments',
+                'LOSS': 'The amount by which expenses exceed income or value decreases',
+                'GAIN': 'An increase in value or profit from an investment',
+                'HEIR': 'A person legally entitled to inherit property or money',
+                'WAGE': 'Fixed payment for work, typically paid hourly or daily',
+                'LEND': 'To give money temporarily with the expectation of repayment',
+                'PAID': 'Having received money owed or settled a debt',
+                'OWNS': 'Having legal possession or title to property or assets',
+                'OWED': 'Money that must be paid to someone else',
+                'DRAW': 'To withdraw money from an account or credit line',
+                'WIRE': 'Electronic transfer of money between banks',
+                'SEAL': 'Official mark or stamp validating a document',
+                'WILL': 'Legal document stating how assets should be distributed after death',
+                'DEED': 'Legal document proving ownership of property',
+                'NOTE': 'A written promise to pay a debt, or a banknote',
+                'VOTE': 'Right of credit union members to participate in decisions',
+                'BEAR': 'A market experiencing declining prices',
+                'BULL': 'A market experiencing rising prices',
+                'CALL': 'A demand for payment or a type of option contract',
+                'SWAP': 'An exchange of financial instruments between parties',
+                'COST': 'The amount paid or required to acquire something',
+                'FINE': 'A monetary penalty for breaking rules or laws',
+                'LEVY': 'A legally imposed charge or tax',
+                'LIFE': 'Insurance that pays beneficiaries upon death',
+                'QUIT': 'Legal document releasing claim to property',
+                'EURO': 'The currency used by many European Union countries',
+                'GOLD': 'Precious metal used as investment and currency standard',
+                'ACRE': 'Unit of land measurement, often used in real estate',
+                'ORAL': 'Spoken agreement, less binding than written contracts',
+                'CAPS': 'Upper limits on interest rates or payments',
+                'BAIL': 'Money deposited to secure release from custody',
+                'DUES': 'Required payments or fees for membership',
+                'RENT': 'Payment for temporary use of property',
+                'SALE': 'Exchange of goods or property for money',
+                'SOLD': 'Past tense of sell, transferred for money',
+                'DEAL': 'An agreement or transaction between parties',
+                'DIME': 'US coin worth ten cents',
+                'PESO': 'Currency of several Latin American countries',
+                'YUAN': 'Official currency of China',
+                'RIAL': 'Currency used in Iran and other countries',
+                'RAND': 'Currency of South Africa',
+                'BAHT': 'Currency of Thailand',
+                'REAL': 'Currency of Brazil',
+                'RIEL': 'Currency of Cambodia',
+                'DRAM': 'Currency of Armenia',
+                'BIRR': 'Currency of Ethiopia',
+                'CEDI': 'Currency of Ghana',
+                'KINA': 'Currency of Papua New Guinea',
+                'KYAT': 'Currency of Myanmar',
+                'LARI': 'Currency of Georgia',
+                'LATS': 'Former currency of Latvia',
+                'LIRA': 'Currency of Turkey and formerly Italy',
+                'DONG': 'Currency of Vietnam',
+                'KUNA': 'Former currency of Croatia',
+                'TAKA': 'Currency of Bangladesh',
+                'VATU': 'Currency of Vanuatu',
+                'IOUS': 'Informal written promises to pay debts',
+                'PLOT': 'A piece of land, especially for building',
+                'POOL': 'Combined funds from multiple sources',
+                'PUTS': 'Options giving right to sell at set price',
+                'ASKS': 'Prices sellers are willing to accept',
+                'BIDS': 'Prices buyers are willing to pay',
+                'BOOM': 'Period of rapid economic growth',
+                'BUST': 'Period of economic decline or collapse',
+                'CHIP': 'Stock of established, financially sound company',
+                'CURB': 'Restriction or limit on financial activity',
+                'EDGE': 'Competitive advantage in trading',
+                'EXIT': 'Selling investment position to realize gains/losses',
+                'FACE': 'Nominal or par value of a security',
+                'FILL': 'Execution of a trade order',
+                'FIRM': 'A business company or enterprise',
+                'FLAT': 'Without interest accrual or trading activity',
+                'FLOW': 'Movement of money or investments',
+                'FLUX': 'Continuous change in financial markets',
+                'FORK': 'Split in blockchain creating two versions',
+                'FREE': 'Without charge or restrictions',
+                'GRID': 'Trading strategy using multiple orders',
+                'HALT': 'Temporary suspension of trading',
+                'HAWK': 'Favoring higher interest rates to control inflation',
+                'DOVE': 'Favoring lower interest rates to stimulate growth',
+                'HIDE': 'Concealing order size in dark pools',
+                'HOLD': 'Maintaining investment position',
+                'HOME': 'Primary residence for mortgage purposes'
+            },
+            5: {
+                'DEBIT': 'Money withdrawn or deducted from an account',
+                'CHECK': 'A written order instructing a bank to pay money from your account',
+                'ASSET': 'Something of value owned by a person or business',
+                'SHARE': 'Ownership stake in a credit union, giving voting rights and access to services',
+                'DRAFT': 'A written order for payment drawn on a bank, signed by a bank officer',
+                'YIELD': 'The return on investment, shown as APY (Annual Percentage Yield)',
+                'GRANT': 'Money given for a specific purpose that does not require repayment',
+                'LEASE': 'A contract to rent property, equipment, or vehicles for a set period',
+                'FRAUD': 'Illegal deception for personal or financial gain',
+                'TRUST': 'An account or arrangement where assets are managed for someone else',
+                'PRIME': 'The base interest rate that banks charge their most creditworthy customers',
+                'CLAIM': 'A request for payment from insurance or benefits',
+                'FIXED': 'An interest rate that stays constant throughout the loan term',
+                'AGENT': 'A person authorized to act on behalf of another in financial matters',
+                'AUDIT': 'An official examination of financial accounts and records',
+                'STOCK': 'Shares representing ownership in a corporation',
+                'BONUS': 'Extra payment beyond regular salary or interest',
+                'QUOTE': 'A statement of the current price of a security or service',
+                'HEDGE': 'An investment to reduce the risk of adverse price movements',
+                'INDEX': 'A statistical measure of changes in a portfolio of securities',
+                'MONEY': 'A medium of exchange in the form of coins and banknotes',
+                'VAULT': 'A secure room where valuables and cash are stored',
+                'PAYEE': 'The person or entity to whom money is paid',
+                'PAYER': 'The person or entity who pays money',
+                'PROXY': 'Authority to act or vote on behalf of someone else',
+                'ANNUL': 'To declare a contract or agreement void',
+                'LAPSE': 'Termination of a policy or right due to inaction',
+                'WAIVE': 'To voluntarily give up a right or claim',
+                'REMIT': 'To send money as payment',
+                'REPAY': 'To pay back borrowed money',
+                'RIDER': 'An addition or amendment to an insurance policy',
+                'TRADE': 'The buying and selling of securities or goods',
+                'VALUE': 'The worth of something in terms of money',
+                'USURY': 'The practice of charging excessive interest on loans',
+                'WORTH': 'The value equivalent to the price or cost',
+                'CONDO': 'A building or complex with individually owned units',
+                'TITLE': 'Legal ownership or right to property',
+                'ANNEX': 'Additional document attached to a contract',
+                'PRICE': 'The amount of money expected for something',
+                'SPEND': 'To pay out money for goods or services',
+                'GROSS': 'Total amount before deductions',
+                'FLOAT': 'Checks in transit between banks',
+                'BEARS': 'Investors who believe prices will fall',
+                'BULLS': 'Investors who believe prices will rise',
+                'CHIPS': 'Blue chip stocks, high-quality investments',
+                'RALLY': 'A rapid increase in prices after a decline',
+                'SPLIT': 'Division of stock shares into multiple shares',
+                'SPIKE': 'A sharp, sudden increase in price or value',
+                'TREND': 'General direction of price movement over time',
+                'OWNER': 'A person who has legal possession of property',
+                'OFFER': 'A proposal to buy or sell at a specified price',
+                'ORDER': 'Instruction to buy or sell securities',
+                'PAPER': 'Commercial paper or negotiable instruments',
+                'PENNY': 'Stocks trading for less than one dollar per share',
+                'POINT': 'One percent of loan amount or price movement',
+                'QUOTA': 'A limited quantity or allocated amount',
+                'RATIO': 'Relationship between two financial figures',
+                'SALES': 'Revenue from selling goods or services',
+                'SCALE': 'Graduated system of fees or prices',
+                'SETUP': 'Arrangement or configuration of account',
+                'SLICE': 'Portion of a larger financial transaction',
+                'STAKE': 'Investment or ownership interest',
+                'STAMP': 'Tax levied on legal documents',
+                'TALLY': 'A count or reckoning of debts or credits',
+                'TAXES': 'Compulsory payments to government',
+                'TEASE': 'Promotional rate that changes later',
+                'TERMS': 'Conditions of a financial agreement',
+                'TOTAL': 'Complete sum or amount',
+                'UNITS': 'Individual shares or portions',
+                'UPSET': 'Minimum acceptable bid at auction',
+                'VALID': 'Legally binding and enforceable',
+                'VIGOR': 'Strong market activity',
+                'WAGES': 'Payment for labor or services',
+                'WANTS': 'Desired securities or prices',
+                'WHEEL': 'Options trading strategy',
+                'WHOLE': 'Complete life insurance policy',
+                'WIDOW': 'Surviving spouse with inheritance rights',
+                'WILLS': 'Legal documents for asset distribution',
+                'WRITE': 'To create options contracts',
+                'ZEROS': 'Zero-coupon bonds',
+                'ALPHA': 'Excess return over benchmark',
+                'ARMED': 'Adjustable rate mortgage related',
+                'AMEND': 'To modify terms of agreement',
+                'ANGEL': 'Early-stage investor in startups',
+                'APPLY': 'To submit request for credit',
+                'AWARD': 'Grant of money or property',
+                'BACKS': 'Supports or guarantees debt',
+                'BADGE': 'Identification for access',
+                'BAKER': 'Person in financial services',
+                'BATCH': 'Group of transactions processed together',
+                'BENCH': 'Benchmark for comparison',
+                'BLANK': 'Endorsement without specified payee',
+                'BLOCK': 'Large quantity of securities',
+                'BOUND': 'Obligated by contract',
+                'BRACE': 'Prepare for market downturn',
+                'BREAK': 'Price penetrating support/resistance',
+                'BRICK': 'Physical real estate property',
+                'BRIEF': 'Summary of financial position',
+                'BROKE': 'Without funds, bankrupt',
+                'BUILD': 'Accumulate position over time'
+            },
+            6: {
+                'CREDIT': 'The ability to borrow money or access goods/services with the promise to pay later',
+                'BUDGET': 'A plan for managing income and expenses over a period of time',
+                'INCOME': 'Money earned from work, investments, or other sources',
+                'BROKER': 'A person or firm that arranges financial transactions between buyers and sellers',
+                'PROFIT': 'Money gained from business operations after subtracting costs',
+                'REFUND': 'Money returned to you after a payment or overpayment',
+                'BORROW': 'To receive money with the agreement to repay it, usually with interest',
+                'EQUITY': 'The value of ownership in property or a business after debts are subtracted',
+                'PLEDGE': 'An asset used as security or collateral for a loan',
+                'ESCROW': 'Money or documents held by a third party until specified conditions are met',
+                'MARGIN': 'The difference between the cost of something and its selling price',
+                'USURER': 'Someone who charges excessively high or illegal interest rates',
+                'DEBTOR': 'A person or entity that owes money to a lender',
+                'TELLER': 'A bank employee who handles customer transactions at a branch',
+                'ISSUER': 'The financial institution that provides credit cards or loans to customers',
+                'WEALTH': 'An abundance of valuable possessions or money',
+                'BANKER': 'A person who works in or manages a bank',
+                'LIQUID': 'Assets that can be quickly converted to cash',
+                'LEDGER': 'A book or system for recording financial transactions',
+                'RESULT': 'Financial outcome or performance measure',
+                'ASSETS': 'Resources owned that have economic value',
+                'TENDER': 'Money that must be accepted for payment of debts',
+                'SAVING': 'The portion of income not spent on consumption',
+                'INVEST': 'To put money into financial schemes or property with expectation of profit',
+                'RETURN': 'The gain or loss on an investment',
+                'BEARER': 'The person who holds a check or bond payable to them',
+                'RENTAL': 'Payment made for the use of property or equipment',
+                'LENDER': 'A person or institution that lends money',
+                'UNPAID': 'Not yet paid or settled',
+                'PAYDAY': 'The day on which salary or wages are paid',
+                'INSURE': 'To arrange compensation in the event of damage or loss',
+                'POLICY': 'A contract of insurance',
+                'BOUNTY': 'A reward or bonus payment',
+                'FISCAL': 'Relating to government revenue, especially taxes',
+                'OUTLAY': 'An amount of money spent on something',
+                'PAYOFF': 'The final payment that settles a debt',
+                'RANSOM': 'Money demanded for the release of a captive',
+                'RATIFY': 'To formally approve or validate a contract',
+                'REDEEM': 'To exchange for money or convert to cash',
+                'REFINE': 'To improve financial calculations or analysis',
+                'REPEAL': 'To revoke or cancel a law or agreement',
+                'SALARY': 'A fixed regular payment for employment',
+                'SETTLE': 'To pay off a debt or resolve a financial dispute',
+                'SIGNER': 'A person who signs a document or agreement',
+                'SPECIE': 'Money in the form of coins rather than notes',
+                'TARIFF': 'A tax imposed on imported goods',
+                'TENANT': 'A person who occupies land or property by lease',
+                'THRIFT': 'The quality of using money carefully and not wastefully',
+                'UPKEEP': 'The cost of maintaining something in good condition',
+                'VENDOR': 'A person or company offering goods for sale',
+                'WAIVER': 'Voluntary relinquishment of a right or claim',
+                'WALLET': 'A small case for carrying money and cards',
+                'WORTHY': 'Having value or merit, creditworthy',
+                'MARKUP': 'The amount added to cost price to determine selling price',
+                'RECORD': 'A written account of financial transactions',
+                'NOTICE': 'Formal notification of financial changes or requirements',
+                'MONIES': 'Plural form of money, especially in legal contexts',
+                'OWNING': 'Having legal possession of property or assets',
+                'CHARGE': 'A price asked for goods or services',
+                'MERGER': 'The combining of two companies into one',
+                'BUYOUT': 'The purchase of a controlling share in a company',
+                'REALTY': 'Real estate or property',
+                'PATRON': 'A customer or supporter of a business',
+                'DRAWER': 'The person who writes a check',
+                'LESSEE': 'A person who holds a lease',
+                'LESSOR': 'A person who grants a lease',
+                'REMISS': 'Lacking care or attention in payment duties',
+                'ARREAR': 'Money owed and overdue for payment',
+                'ASSIGN': 'To transfer rights or property to another',
+                'ASSURE': 'To guarantee or make certain',
+                'AVAILS': 'Proceeds or profits from a transaction',
+                'BACKED': 'Supported by collateral or guarantee',
+                'BAILEE': 'Person holding property in trust',
+                'BAILOR': 'Person transferring property to bailee',
+                'BARTER': 'Exchange of goods without using money',
+                'BEARER': 'Holder of negotiable instrument',
+                'BEHALF': 'In the interest or benefit of another',
+                'BOUNTY': 'Payment or reward for service',
+                'BRANCH': 'Local office of a bank or credit union',
+                'BREACH': 'Violation of contract terms',
+                'BURDEN': 'Debt or financial obligation',
+                'CALLED': 'Demand for payment of callable bond',
+                'CANONS': 'General rules or principles',
+                'CAPPED': 'Limited to maximum amount',
+                'CARTEL': 'Agreement to control prices',
+                'CARVED': 'Separated into distinct portions',
+                'CAVEAT': 'Warning or qualification',
+                'CEDING': 'Transferring or yielding rights',
+                'CENSUS': 'Official count used for statistics',
+                'CENTRE': 'Main location or focus point',
+                'CHAINS': 'Series of connected businesses',
+                'CHANCE': 'Probability or risk factor',
+                'CIPHER': 'Code for secure transactions',
+                'CLAIMS': 'Demands for payment or compensation',
+                'CLAUSE': 'Provision in legal document',
+                'CLOSED': 'No longer accepting transactions',
+                'CLOSER': 'Person finalizing sales',
+                'CLEARS': 'Processes payment through system',
+                'COINED': 'Created or minted currency',
+                'COMMIT': 'To pledge or obligate',
+                'COMMON': 'Regular stock with voting rights',
+                'COMPEL': 'To force payment or action',
+                'COMPLY': 'To follow rules or regulations',
+                'CONVEY': 'To transfer property ownership',
+                'COUPON': 'Interest payment on bond',
+                'COVERS': 'Purchases to offset short position',
+                'CRADLE': 'Early-stage investment',
+                'CRUNCH': 'Severe shortage of money or credit',
+                'CURSOR': 'Moving indicator in electronic banking',
+                'CUSTOM': 'Regular business patronage',
+                'DEALER': 'Person who buys and sells securities',
+                'DEEDED': 'Transferred by legal deed',
+                'DEEMED': 'Considered or regarded as',
+                'DEFRAY': 'To pay or provide money for costs',
+                'DEMAND': 'Request for immediate payment',
+                'DEMISE': 'Transfer of property by lease or will',
+                'DENIAL': 'Refusal of credit application'
+            }
+        };
+
+        // Keyboard layout
+        const KEYBOARD_ROWS = [
+            ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+            ['ENTER', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', '⌫']
+        ];
+
+        let currentWordLength = 5;
+        let currentCategory = 'words';
+        let targetWord = '';
+        let targetDefinition = '';
+        let currentGuess = '';
+        let currentRow = 0;
+        let gameOver = false;
+        let maxGuesses = 6;
+        let letterStates = {};
+        let hintsRemaining = 3;
+        let maxHints = 3;
+        let revealedPositions = [];
+        let pendingTimeouts = []; // Track all timeouts to clear on new game
+        let processingGuess = false; // Flag to prevent interruption during guess processing
+
+        // Initialize game
+        function init() {
+            loadStats();
+            setupModeButtons();
+            updateLengthButtons();
+            createKeyboard();
+            startNewGame();
+            document.addEventListener('keydown', handleKeyPress);
+        }
+
+        function setupModeButtons() {
+            // Category buttons (Words vs Acronyms)
+            const categoryButtons = document.querySelectorAll('.category-btn');
+            categoryButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    categoryButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentCategory = btn.dataset.category;
+                    updateLengthButtons();
+                    startNewGame();
+                });
+            });
+
+            // Length buttons
+            const lengthButtons = document.querySelectorAll('.length-btn');
+            lengthButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    lengthButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentWordLength = parseInt(btn.dataset.length);
+                    startNewGame();
+                });
+            });
+        }
+
+        function updateLengthButtons() {
+            const lengthSelector = document.getElementById('lengthSelector');
+            const wordBank = currentCategory === 'words' ? WORDS : ACRONYMS;
+            const availableLengths = Object.keys(wordBank).map(Number);
+            
+            // Update hint count based on category
+            if (currentCategory === 'acronyms') {
+                maxHints = 1;
+            } else {
+                maxHints = 3;
+            }
+            
+            // Create new length buttons based on available lengths
+            lengthSelector.innerHTML = '';
+            availableLengths.forEach((length, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'mode-btn length-btn';
+                btn.dataset.length = length;
+                btn.textContent = `${length} Letters`;
+                if (index === 0) {
+                    btn.classList.add('active');
+                    currentWordLength = length;
+                }
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.length-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentWordLength = parseInt(btn.dataset.length);
+                    startNewGame();
+                });
+                lengthSelector.appendChild(btn);
+            });
+        }
+
+        function createKeyboard() {
+            const keyboard = document.getElementById('keyboard');
+            keyboard.innerHTML = '';
+            
+            KEYBOARD_ROWS.forEach(row => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'keyboard-row';
+                
+                row.forEach(key => {
+                    const keyButton = document.createElement('button');
+                    keyButton.className = 'key';
+                    keyButton.textContent = key;
+                    if (key === 'ENTER' || key === '⌫') {
+                        keyButton.classList.add('wide');
+                    }
+                    keyButton.addEventListener('click', () => handleKey(key));
+                    rowDiv.appendChild(keyButton);
+                });
+                
+                keyboard.appendChild(rowDiv);
+            });
+        }
+
+        function startNewGame() {
+            // Prevent starting new game while processing a guess
+            if (processingGuess) {
+                console.log('⚠️ Blocked startNewGame - currently processing a guess');
+                return;
+            }
+            
+            console.log('=== START NEW GAME ===');
+            console.log('  currentCategory:', currentCategory);
+            console.log('  currentWordLength:', currentWordLength);
+            
+            // Clear all pending timeouts from previous game
+            pendingTimeouts.forEach(timeout => clearTimeout(timeout));
+            pendingTimeouts = [];
+            
+            // Force close victory modal and overlay
+            const modal = document.getElementById('victoryModal');
+            const overlay = document.getElementById('modalOverlay');
+            modal.className = 'victory-modal';
+            overlay.className = 'modal-overlay';
+            
+            // Reset ALL game state variables
+            gameOver = false;
+            currentGuess = '';
+            currentRow = 0;
+            letterStates = {};
+            hintsRemaining = maxHints;
+            revealedPositions = [];
+            processingGuess = false; // Reset processing flag
+            console.log('🔓 Reset processingGuess = false (new game)');
+            
+            // Select new target word
+            const wordsObj = currentCategory === 'words' ? WORDS[currentWordLength] : ACRONYMS[currentWordLength];
+            const words = Object.keys(wordsObj);
+            console.log('  Available words:', words.length);
+            console.log('  Sample words:', words.slice(0, 5));
+            
+            targetWord = words[Math.floor(Math.random() * words.length)];
+            targetDefinition = wordsObj[targetWord];
+            
+            console.log('  Selected targetWord:', targetWord);
+            console.log('  targetWord length:', targetWord.length);
+            console.log('  targetDefinition:', targetDefinition);
+            
+            // Recreate game board with fresh DOM elements
+            createGameBoard();
+            
+            // Reset keyboard state
+            resetKeyboard();
+            
+            // Hide messages and definitions
+            hideMessage();
+            hideDefinition();
+            
+            // Update hint display
+            updateHintDisplay();
+            
+            // Force focus to ensure keyboard works
+            document.body.focus();
+            console.log('=== NEW GAME READY ===');
+        }
+
+        function createGameBoard() {
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            
+            for (let i = 0; i < maxGuesses; i++) {
+                const row = document.createElement('div');
+                row.className = 'guess-row';
+                
+                for (let j = 0; j < currentWordLength; j++) {
+                    const box = document.createElement('div');
+                    box.className = 'letter-box';
+                    box.dataset.row = i;
+                    box.dataset.col = j;
+                    row.appendChild(box);
+                }
+                
+                board.appendChild(row);
+            }
+        }
+
+        function handleKeyPress(e) {
+            if (gameOver) return;
+            
+            const key = e.key.toUpperCase();
+            
+            if (key === 'ENTER') {
+                handleKey('ENTER');
+            } else if (key === 'BACKSPACE') {
+                handleKey('⌫');
+            } else if (/^[A-Z]$/.test(key)) {
+                handleKey(key);
+            }
+        }
+
+        function handleKey(key) {
+            if (gameOver) return;
+            
+            if (key === 'ENTER') {
+                submitGuess();
+            } else if (key === '⌫') {
+                if (currentGuess.length > 0) {
+                    // Remove the last non-hint character
+                    let guessArray = currentGuess.split('');
+                    for (let i = guessArray.length - 1; i >= 0; i--) {
+                        if (!revealedPositions.includes(i)) {
+                            guessArray[i] = '';
+                            break;
+                        }
+                    }
+                    currentGuess = guessArray.join('').replace(/\0/g, '');
+                    updateDisplay();
+                }
+            } else {
+                // Add letter to the next available non-hint position
+                let guessArray = currentGuess.split('');
+                while (guessArray.length < currentWordLength) {
+                    guessArray.push('');
+                }
+                
+                // Find next empty non-hint position
+                for (let i = 0; i < currentWordLength; i++) {
+                    if (!revealedPositions.includes(i) && !guessArray[i]) {
+                        guessArray[i] = key;
+                        break;
+                    }
+                }
+                
+                currentGuess = guessArray.join('').replace(/\0/g, '');
+                updateDisplay();
+            }
+        }
+
+        function updateDisplay() {
+            // Build the display string with hints preserved
+            let displayGuess = currentGuess.split('');
+            
+            for (let i = 0; i < currentWordLength; i++) {
+                const box = document.querySelector(`[data-row="${currentRow}"][data-col="${i}"]`);
+                
+                if (revealedPositions.includes(i)) {
+                    // This position was revealed by a hint
+                    box.textContent = targetWord[i];
+                    box.classList.add('filled');
+                    box.style.background = '#e3f2fd';
+                    box.style.borderColor = '#2196F3';
+                } else {
+                    // Regular input
+                    box.textContent = displayGuess[i] || '';
+                    box.style.background = '';
+                    box.style.borderColor = '';
+                    if (displayGuess[i]) {
+                        box.classList.add('filled');
+                    } else {
+                        box.classList.remove('filled');
+                    }
+                }
+            }
+        }
+
+        function submitGuess() {
+            // Set flag to prevent new game from starting while processing
+            processingGuess = true;
+            console.log('🔒 Set processingGuess = true');
+            
+            // Build the complete guess including hint letters
+            let completeGuess = '';
+            for (let i = 0; i < currentWordLength; i++) {
+                if (revealedPositions.includes(i)) {
+                    completeGuess += targetWord[i];
+                } else {
+                    const box = document.querySelector(`[data-row="${currentRow}"][data-col="${i}"]`);
+                    const letter = box.textContent;
+                    if (letter && !revealedPositions.includes(i)) {
+                        completeGuess += letter;
+                    }
+                }
+            }
+            
+            console.log('DEBUG submitGuess:');
+            console.log('  completeGuess:', completeGuess);
+            console.log('  completeGuess.length:', completeGuess.length);
+            console.log('  currentWordLength:', currentWordLength);
+            console.log('  targetWord:', targetWord);
+            
+            if (completeGuess.length !== currentWordLength) {
+                showMessage('Not enough letters!', 'error');
+                processingGuess = false; // Reset flag
+                console.log('🔓 Set processingGuess = false (not enough letters)');
+                return;
+            }
+            
+            // CRITICAL: Set currentGuess so checkGuess() has the right data
+            currentGuess = completeGuess;
+            console.log('  currentGuess set to:', currentGuess);
+            
+            const wordBank = currentCategory === 'words' ? WORDS : ACRONYMS;
+            const validWords = Object.keys(wordBank[currentWordLength]);
+            console.log('  validWords count:', validWords.length);
+            console.log('  is valid?:', validWords.includes(completeGuess));
+            
+            if (!validWords.includes(completeGuess)) {
+                console.log('  Word not in dictionary, showing colors anyway');
+                // Even if not in dictionary, show correct/present/absent colors
+                checkGuess();
+                
+                // Move to next row after showing colors
+                const mainTimeout = setTimeout(() => {
+                    if (currentRow === maxGuesses - 1) {
+                        gameOver = true;
+                        const gameOverTimeout = setTimeout(() => {
+                            showMessage(`Game Over! The word was: ${targetWord}`, 'info');
+                            showDefinition();
+                            updateStats(false);
+                            updateHintDisplay();
+                            processingGuess = false;
+                            console.log('🔓 Set processingGuess = false (game over - invalid)');
+                        }, 500);
+                        pendingTimeouts.push(gameOverTimeout);
+                    } else {
+                        currentRow++;
+                        currentGuess = '';
+                        processingGuess = false;
+                        console.log('🔓 Set processingGuess = false (next row - invalid)');
+                    }
+                }, 1500);
+                pendingTimeouts.push(mainTimeout);
+                
+                return;
+            }
+            
+            console.log('  Valid word, checking guess');
+            // Valid word - check the guess
+            checkGuess();
+            
+            if (currentGuess === targetWord) {
+                gameOver = true;
+                const victoryTimeout = setTimeout(() => {
+                    showVictoryModal();
+                    updateStats(true);
+                    updateHintDisplay();
+                    processingGuess = false;
+                    console.log('🔓 Set processingGuess = false (victory!)');
+                }, 1500);
+                pendingTimeouts.push(victoryTimeout);
+            } else if (currentRow === maxGuesses - 1) {
+                gameOver = true;
+                const gameOverTimeout = setTimeout(() => {
+                    showMessage(`Game Over! The word was: ${targetWord}`, 'info');
+                    showDefinition();
+                    updateStats(false);
+                    updateHintDisplay();
+                    processingGuess = false;
+                    console.log('🔓 Set processingGuess = false (game over - valid)');
+                }, 1500);
+                pendingTimeouts.push(gameOverTimeout);
+            } else {
+                const nextRowTimeout = setTimeout(() => {
+                    currentRow++;
+                    currentGuess = '';
+                    processingGuess = false;
+                    console.log('🔓 Set processingGuess = false (next row - valid)');
+                }, 1500);
+                pendingTimeouts.push(nextRowTimeout);
+            }
+        }
+
+        function checkGuess() {
+            console.log('DEBUG checkGuess called:');
+            console.log('  currentGuess:', currentGuess);
+            console.log('  targetWord:', targetWord);
+            console.log('  currentRow:', currentRow);
+            
+            const guessLetters = currentGuess.split('');
+            const targetLetters = targetWord.split('');
+            const letterCount = {};
+            
+            console.log('  guessLetters:', guessLetters);
+            console.log('  targetLetters:', targetLetters);
+            
+            // Count letters in target word
+            targetLetters.forEach(letter => {
+                letterCount[letter] = (letterCount[letter] || 0) + 1;
+            });
+            
+            // First pass: mark correct positions
+            guessLetters.forEach((letter, i) => {
+                const box = document.querySelector(`[data-row="${currentRow}"][data-col="${i}"]`);
+                console.log(`  Checking position ${i}: letter=${letter}, target=${targetLetters[i]}, box found=${!!box}`);
+                if (letter === targetLetters[i]) {
+                    const timeout = setTimeout(() => {
+                        box.classList.add('correct');
+                        console.log(`  Added 'correct' class to box at row ${currentRow}, col ${i}`);
+                    }, i * 200);
+                    pendingTimeouts.push(timeout);
+                    letterCount[letter]--;
+                    updateLetterState(letter, 'correct');
+                }
+            });
+            
+            // Second pass: mark present letters
+            guessLetters.forEach((letter, i) => {
+                if (letter !== targetLetters[i]) {
+                    const box = document.querySelector(`[data-row="${currentRow}"][data-col="${i}"]`);
+                    if (targetLetters.includes(letter) && letterCount[letter] > 0) {
+                        const timeout = setTimeout(() => {
+                            box.classList.add('present');
+                            console.log(`  Added 'present' class to box at row ${currentRow}, col ${i}`);
+                        }, i * 200);
+                        pendingTimeouts.push(timeout);
+                        letterCount[letter]--;
+                        if (letterStates[letter] !== 'correct') {
+                            updateLetterState(letter, 'present');
+                        }
+                    } else {
+                        const timeout = setTimeout(() => {
+                            box.classList.add('absent');
+                            console.log(`  Added 'absent' class to box at row ${currentRow}, col ${i}`);
+                        }, i * 200);
+                        pendingTimeouts.push(timeout);
+                        if (!letterStates[letter]) {
+                            updateLetterState(letter, 'absent');
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateLetterState(letter, state) {
+            letterStates[letter] = state;
+            const keys = document.querySelectorAll('.key');
+            keys.forEach(key => {
+                if (key.textContent === letter) {
+                    key.classList.remove('correct', 'present', 'absent');
+                    key.classList.add(state);
+                }
+            });
+        }
+
+        function resetKeyboard() {
+            const keys = document.querySelectorAll('.key');
+            keys.forEach(key => {
+                key.classList.remove('correct', 'present', 'absent');
+            });
+        }
+
+        function showMessage(text, type) {
+            const message = document.getElementById('message');
+            message.textContent = text;
+            message.className = `message show ${type}`;
+            
+            if (type === 'error') {
+                setTimeout(hideMessage, 2000);
+            }
+        }
+
+        function hideMessage() {
+            const message = document.getElementById('message');
+            message.className = 'message';
+        }
+
+        function showDefinition() {
+            const defBox = document.getElementById('definitionBox');
+            const defWord = document.getElementById('definitionWord');
+            const defText = document.getElementById('definitionText');
+            
+            defWord.textContent = targetWord;
+            defText.textContent = targetDefinition;
+            defBox.className = 'definition-box show';
+        }
+
+        function hideDefinition() {
+            const defBox = document.getElementById('definitionBox');
+            defBox.className = 'definition-box';
+        }
+
+        function loadStats() {
+            const stats = JSON.parse(localStorage.getItem('bankingWordStats')) || {
+                played: 0,
+                won: 0
+            };
+            updateStatsDisplay(stats);
+        }
+
+        function updateStats(won) {
+            const stats = JSON.parse(localStorage.getItem('bankingWordStats')) || {
+                played: 0,
+                won: 0
+            };
+            
+            stats.played++;
+            if (won) stats.won++;
+            
+            localStorage.setItem('bankingWordStats', JSON.stringify(stats));
+            updateStatsDisplay(stats);
+        }
+
+        function updateStatsDisplay(stats) {
+            document.getElementById('gamesPlayed').textContent = stats.played;
+            document.getElementById('gamesWon').textContent = stats.won;
+            const winRate = stats.played > 0 ? Math.round((stats.won / stats.played) * 100) : 0;
+            document.getElementById('winRate').textContent = winRate + '%';
+        }
+
+        function createFireworks() {
+            const container = document.getElementById('fireworksContainer');
+            container.innerHTML = '';
+            container.className = 'fireworks-container show';
+            
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffa500', '#ff1493'];
+            
+            // Create multiple firework bursts
+            for (let i = 0; i < 5; i++) {
+                const burstTimeout = setTimeout(() => {
+                    const x = Math.random() * window.innerWidth;
+                    const y = window.innerHeight - Math.random() * 200;
+                    
+                    // Create burst of particles
+                    for (let j = 0; j < 30; j++) {
+                        const firework = document.createElement('div');
+                        firework.className = 'firework';
+                        firework.style.left = x + 'px';
+                        firework.style.top = y + 'px';
+                        firework.style.background = colors[Math.floor(Math.random() * colors.length)];
+                        
+                        const angle = (Math.PI * 2 * j) / 30;
+                        const velocity = 100 + Math.random() * 100;
+                        const tx = Math.cos(angle) * velocity;
+                        const ty = Math.sin(angle) * velocity;
+                        
+                        firework.style.setProperty('--tx', tx + 'px');
+                        firework.style.setProperty('--ty', ty + 'px');
+                        
+                        firework.style.animation = `explode 1s ease-out forwards`;
+                        
+                        container.appendChild(firework);
+                        
+                        const removeTimeout = setTimeout(() => firework.remove(), 1000);
+                        pendingTimeouts.push(removeTimeout);
+                    }
+                }, i * 300);
+                pendingTimeouts.push(burstTimeout);
+            }
+            
+            // Hide container after all fireworks
+            const hideTimeout = setTimeout(() => {
+                container.className = 'fireworks-container';
+            }, 2000);
+            pendingTimeouts.push(hideTimeout);
+        }
+
+        function showVictoryModal() {
+            const modal = document.getElementById('victoryModal');
+            const overlay = document.getElementById('modalOverlay');
+            const wordEl = document.getElementById('victoryWord');
+            const defEl = document.getElementById('victoryDefinition');
+            
+            wordEl.textContent = targetWord;
+            defEl.textContent = targetDefinition;
+            
+            modal.className = 'victory-modal show';
+            overlay.className = 'modal-overlay show';
+            
+            createFireworks();
+        }
+
+        function closeVictoryModal() {
+            const modal = document.getElementById('victoryModal');
+            const overlay = document.getElementById('modalOverlay');
+            
+            modal.className = 'victory-modal';
+            overlay.className = 'modal-overlay';
+        }
+
+        function useHint() {
+            if (gameOver || hintsRemaining <= 0) return;
+            
+            // Find positions that haven't been revealed yet
+            const availablePositions = [];
+            for (let i = 0; i < currentWordLength; i++) {
+                if (!revealedPositions.includes(i)) {
+                    availablePositions.push(i);
+                }
+            }
+            
+            if (availablePositions.length === 0) {
+                showMessage('All letters already revealed!', 'info');
+                return;
+            }
+            
+            // Pick a random unrevealed position
+            const randomIndex = Math.floor(Math.random() * availablePositions.length);
+            const positionToReveal = availablePositions[randomIndex];
+            const letterToReveal = targetWord[positionToReveal];
+            
+            // Mark this position as revealed
+            revealedPositions.push(positionToReveal);
+            
+            hintsRemaining--;
+            updateHintDisplay();
+            updateDisplay();
+            
+            showMessage(`💡 Hint: Letter "${letterToReveal}" revealed at position ${positionToReveal + 1}`, 'info');
+            setTimeout(hideMessage, 2000);
+        }
+
+        function updateHintDisplay() {
+            const hintBtn = document.getElementById('hintBtn');
+            const hintsCounter = document.getElementById('hintsRemaining');
+            
+            hintsCounter.textContent = hintsRemaining;
+            hintsCounter.parentElement.innerHTML = `Hints: <span class="remaining" id="hintsRemaining">${hintsRemaining}</span> / ${maxHints}`;
+            
+            if (hintsRemaining <= 0 || gameOver) {
+                hintBtn.disabled = true;
+            } else {
+                hintBtn.disabled = false;
+            }
+        }
+
+        // Add custom CSS for firework explosion
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes explode {
+                0% {
+                    transform: translate(0, 0) scale(1);
+                    opacity: 1;
+                }
+                100% {
+                    transform: translate(var(--tx), var(--ty)) scale(0);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Start the game when page loads
+        init();
+    </script>
+</body>
+</html>
